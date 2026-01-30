@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Anime DreamBox ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Varela+Round&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-main: #ff8fab;
+            --pink-soft: #ffe5ec;
+            --purple-main: #bdb2ff;
+            --purple-shadow: #9b8edb;
+            --white-glass: rgba(255, 255, 255, 0.85);
+            --error-red: #ff6b6b;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ffafcc, #bde0fe, #ffc8dd, #cdb4db);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: var(--white-glass);
+            backdrop-filter: blur(12px);
+            padding: 2rem; border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            width: 90%; max-width: 480px; text-align: center;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+        }
+
+        h1 { font-family: 'Varela Round', sans-serif; color: var(--pink-main); margin: 0 0 1rem 0; text-shadow: 2px 2px 0px white; }
+
+        .input-group { margin-bottom: 1.5rem; text-align: left; background: rgba(255, 255, 255, 0.5); padding: 15px; border-radius: 25px; }
+        label { display: block; margin-bottom: 5px; font-weight: 700; color: var(--pink-main); font-size: 0.9rem; padding-left: 5px; }
+
+        select {
+            width: 100%; padding: 12px; border-radius: 15px; border: 2px solid var(--pink-soft);
+            background: white; font-family: 'Quicksand', sans-serif; font-weight: 700; outline: none; cursor: pointer; margin-bottom: 10px;
+        }
+
+        .art-box {
+            width: 100%; height: 400px; background: white; border-radius: 30px;
+            margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border: 3px dashed var(--pink-main); position: relative;
+            cursor: zoom-in;
+        }
+
+        #anime-img { 
+            width: 100%; height: 100%; object-fit: contain; display: none; 
+            animation: springPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        @keyframes springPop {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .loader { font-size: 50px; display: none; animation: bounce 0.6s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+        #error-msg { display: none; color: var(--error-red); padding: 20px; flex-direction: column; align-items: center; gap: 10px; }
+        .retry-btn { background: var(--error-red); color: white; border: none; padding: 8px 15px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+
+        .btn-group { display: flex; gap: 12px; flex-direction: column; }
+        .bouncy-btn {
+            border: none; padding: 15px; border-radius: 50px; font-family: 'Quicksand', sans-serif;
+            font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: 0.2s;
+        }
+        .gen-btn { background: var(--pink-main); color: white; box-shadow: 0 5px 0px #e05e7e; }
+        .gen-btn:active { transform: translateY(3px); box-shadow: 0 2px 0px #e05e7e; }
+        .gen-btn:disabled { background: #ccc; box-shadow: none; }
+
+        .dl-btn { background: var(--purple-main); color: white; box-shadow: 0 5px 0px var(--purple-shadow); display: none; }
+
+        /* Fullscreen Overlay */
+        #fullscreen-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 1000; justify-content: center; align-items: center;
+        }
+        #fullscreen-img { max-width: 95%; max-height: 95%; border-radius: 10px; }
+        .close-fs { position: absolute; top: 20px; right: 20px; color: white; font-size: 40px; cursor: pointer; font-weight: bold; }
+
+        .history-tray { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        .hist-chip { width: 50px; height: 50px; border-radius: 10px; border: 2px solid white; cursor: pointer; overflow: hidden; }
+    </style>
+</head>
+<body>
+
+<div id="fullscreen-overlay" onclick="closeFullscreen()">
+    <span class="close-fs">&times;</span>
+    <img id="fullscreen-img" src="">
+</div>
+
+<div class="container">
+    <h1>🎀 Anime Box 🎀</h1>
+    
+    <div class="input-group">
+        <label>Category Selection</label>
+        <select id="main-select">
+            <optgroup label="Characters">
+                <option value="neko">Neko / Catgirl</option>
+                <option value="waifu">Waifu</option>
+                <option value="foxgirl">Fox girl</option>
+                <option value="kemonomimi">Kemonomimi</option>
+                <option value="waifu">Random anime characters</option>
+            </optgroup>
+            <optgroup label="Interactions">
+                <option value="hug">Hug</option>
+                <option value="kiss">Kiss</option>
+                <option value="pat">Pat</option>
+                <option value="cuddle">Cuddle</option>
+                <option value="slap">Slap</option>
+                <option value="poke">Poke</option>
+            </optgroup>
+            <optgroup label="Emotions">
+                <option value="smile">Happy / Smile</option>
+                <option value="cry">Cry / Sad</option>
+                <option value="blush">Blush</option>
+                <option value="smug">Smug</option>
+                <option value="bully">Angry</option>
+
+            </optgroup>
+            <optgroup label="NSFW (18+)">
+                <option value="nsfw_neko">NSFW Neko</option>
+                <option value="suggestive">Suggestive poses</option>
+            </optgroup>
+            
+        </select>
+
+        <label>Utility Filters</label>
+        <select id="utility-select">
+            <option value="none">✨ None (Standard)</option>
+            <option value="random">🎲 Random image</option>
+            <option value="gif">🎞️ GIFs only</option>
+            <option value="sfw">🛡️ SFW only</option>
+            <option value="nsfw">🔞 NSFW only</option>
+        </select>
+    </div>
+
+    <div class="art-box" onclick="openFullscreen()">
+        <div id="loader" class="loader">🌸</div>
+        <div id="error-msg">
+            <span>Oops! Network error.</span>
+            <button class="retry-btn" onclick="event.stopPropagation(); summonImage()">Try Again</button>
+        </div>
+        <img id="anime-img" src="" alt="Anime Result" onerror="handleImageError()" />
+    </div>
+
+    <div class="btn-group">
+        <button class="bouncy-btn gen-btn" id="gen-btn" onclick="summonImage()">✨ Generate ✨</button>
+        <button class="bouncy-btn dl-btn" id="dl-btn" onclick="downloadImage()">💾 Download Image</button>
+    </div>
+</div>
+
+<div class="history-tray" id="history-tray"></div>
+
+<script>
+    let currentUrl = "";
+
+    function openFullscreen() {
+        if (!currentUrl) return;
+        const overlay = document.getElementById('fullscreen-overlay');
+        const fsImg = document.getElementById('fullscreen-img');
+        fsImg.src = currentUrl;
+        overlay.style.display = "flex";
+    }
+
+    function closeFullscreen() {
+        document.getElementById('fullscreen-overlay').style.display = "none";
+    }
+
+    function handleImageError() {
+        document.getElementById('loader').style.display = "none";
+        document.getElementById('anime-img').style.display = "none";
+        document.getElementById('error-msg').style.display = "flex";
+        document.getElementById('gen-btn').disabled = false;
+    }
+
+    async function summonImage() {
+        const img = document.getElementById('anime-img');
+        const loader = document.getElementById('loader');
+        const errBox = document.getElementById('error-msg');
+        const dlBtn = document.getElementById('dl-btn');
+        const genBtn = document.getElementById('gen-btn');
+        const mainCat = document.getElementById('main-select').value;
+        const utility = document.getElementById('utility-select').value;
+
+        loader.style.display = "block";
+        img.style.display = "none";
+        errBox.style.display = "none";
+        dlBtn.style.display = "none";
+        genBtn.disabled = true;
+
+        let type = "sfw";
+        let endpoint = mainCat;
+
+        if (utility === 'nsfw') type = "nsfw";
+        if (utility === 'sfw') type = "sfw";
+
+        const nsfwTags = ['lewd', 'ecchi', 'nsfw_neko', 'suggestive'];
+        if (nsfwTags.includes(mainCat)) {
+            type = "nsfw";
+            if(endpoint === 'nsfw_neko') endpoint = 'neko';
+            if(endpoint === 'suggestive') endpoint = 'waifu';
+        }
+
+        let apiUrl = `https://api.waifu.pics/${type}/${endpoint}`;
+        if (endpoint === 'foxgirl' || endpoint === 'kemonomimi') {
+            apiUrl = `https://nekos.best/api/v2/kitsune`; 
+        }
+
+        try {
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            const url = data.url || (data.results ? data.results[0].url : "");
+
+            if (url) {
+                currentUrl = url;
+                img.src = url;
+                img.onload = () => {
+                    loader.style.display = "none";
+                    img.style.display = "block";
+                    dlBtn.style.display = "block";
+                    genBtn.disabled = false;
+                    addToHistory(url);
+                };
+            } else { throw new Error(); }
+        } catch (err) { handleImageError(); }
+    }
+
+    async function downloadImage() {
+        if (!currentUrl) return;
+        const dlBtn = document.getElementById('dl-btn');
+        dlBtn.innerText = "⏳ Wait...";
+        try {
+            const response = await fetch(currentUrl);
+            const blob = await response.blob();
+            const blobUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = `anime_${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(blobUrl);
+        } catch (e) { window.open(currentUrl, '_blank'); }
+        dlBtn.innerText = "💾 Download Image";
+    }
+
+    function addToHistory(url) {
+        const tray = document.getElementById('history-tray');
+        const div = document.createElement('div');
+        div.className = 'hist-chip';
+        div.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;" onclick="loadFromHistory('${url}')">`;
+        tray.prepend(div);
+        if (tray.children.length > 6) tray.removeChild(tray.lastChild);
+    }
+
+    function loadFromHistory(url) {
+        currentUrl = url;
+        const img = document.getElementById('anime-img');
+        img.src = url;
+        img.style.display = "block";
+        document.getElementById('dl-btn').style.display = "block";
+        document.getElementById('error-msg').style.display = "none";
+    }
+</script>
+
+</body>
+</html>
